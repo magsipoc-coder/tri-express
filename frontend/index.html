@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tri Express - Tricycle Booking</title>
+<style>
+  :root{--bg:#0d1117;--card:#161b22;--line:#1e3a5f;--text:#e6edf3;--muted:#8ba3c7;--dim:#4a6080;
+        --amber:#f5a623;--amber2:#ffbf3f;--ink:#0a1628;--ok:#3fb950;--bad:#f85149}
+  *{box-sizing:border-box}
+  body{margin:0;background:#05080d;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+  #app{max-width:430px;min-height:100vh;margin:0 auto;background:var(--bg);position:relative;
+       box-shadow:0 0 40px rgba(0,0,0,.6)}
+  .hidden{display:none!important}
+  h1,h2,h3{margin:0}
+  .hero{padding:36px 24px 24px;text-align:center;background:linear-gradient(to bottom,#0d2040,var(--bg))}
+  .hero .logo{font-size:3rem}
+  .hero h1{color:var(--amber);font-size:1.7rem;margin-top:4px}
+  .hero p{color:var(--muted);margin:6px 0 0;font-size:.9rem}
+  .pad{padding:16px 20px}
+  .tabs{display:flex;gap:6px;margin-bottom:16px}
+  .tab{flex:1;padding:10px 4px;border:1px solid var(--line);background:transparent;color:var(--dim);
+       border-radius:8px;font-size:.85rem;cursor:pointer}
+  .tab.active{background:var(--amber);color:var(--ink);border-color:var(--amber);font-weight:700}
+  label{display:block;color:var(--muted);font-size:.78rem;margin:12px 0 4px}
+  input,select{width:100%;padding:11px 12px;background:#0d1117;border:1px solid var(--line);color:var(--text);
+       border-radius:8px;font-size:1rem}
+  input:focus,select:focus{outline:2px solid var(--amber);border-color:var(--amber)}
+  .row{display:flex;gap:8px}.row>*{flex:1}
+  .pw{position:relative}.pw button{position:absolute;right:6px;top:50%;transform:translateY(-50%);
+       background:none;border:0;color:var(--muted);cursor:pointer;width:auto;padding:6px;font-size:.8rem}
+  button.primary{width:100%;margin-top:16px;padding:12px;border:0;border-radius:8px;background:var(--amber);
+       color:var(--ink);font-size:1rem;font-weight:700;cursor:pointer}
+  button.primary:hover{background:var(--amber2)}
+  button.ghost{padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:transparent;
+       color:var(--muted);cursor:pointer;font-size:.85rem}
+  button.ghost:hover{border-color:var(--amber);color:var(--amber)}
+  button.danger{border-color:#5b2226;color:var(--bad)}
+  button.danger:hover{border-color:var(--bad);color:var(--bad)}
+  .err{color:var(--bad);font-size:.85rem;min-height:1.1em;margin-top:10px}
+  .ok{color:var(--ok)}
+  .link{background:none;border:0;color:var(--amber);cursor:pointer;font-size:.85rem;padding:0;margin-top:12px}
+  .hint{color:var(--dim);font-size:.78rem;text-align:center;margin-top:18px}
+
+  header.top{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;
+       background:linear-gradient(to bottom,#0d2040,var(--bg))}
+  header.top h2{color:var(--amber);font-size:1.15rem}
+  header.top span{color:var(--muted);font-size:.8rem}
+  main{padding:0 16px 96px}
+  nav.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;
+       display:flex;background:var(--card);border-top:1px solid var(--line)}
+  nav.bottom button{flex:1;padding:12px 0 10px;background:none;border:0;color:var(--dim);cursor:pointer;font-size:.75rem}
+  nav.bottom button b{display:block;font-size:1.3rem;font-weight:400}
+  nav.bottom button.active{color:var(--amber)}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 12px}
+  .stats.three{grid-template-columns:repeat(2,1fr)}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 4px;text-align:center}
+  .stat b{display:block;font-size:1.25rem;color:var(--amber)}
+  .stat small{color:var(--muted);font-size:.68rem}
+  .ticker{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+       color:var(--muted);font-size:.8rem;margin-bottom:12px;line-height:1.5}
+  .ticker b{color:var(--amber)}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+  .panel h3{font-size:.95rem;color:var(--amber);margin-bottom:2px}
+  .fare{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--muted);font-size:.85rem}
+  .fare b{font-size:1.4rem;color:var(--amber)}
+  .item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+  .item .head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .item .name{font-weight:600}
+  .item .meta{color:var(--muted);font-size:.8rem;margin-top:4px}
+  .item .actions{display:flex;gap:8px;margin-top:10px}
+  .badge{font-size:.7rem;padding:3px 8px;border-radius:99px;font-weight:700;white-space:nowrap}
+  .b-pending,.b-trip{background:#3a2a08;color:var(--amber)}
+  .b-done,.b-avail{background:#0f2d17;color:var(--ok)}
+  .empty{text-align:center;color:var(--dim);padding:24px 0;font-size:.9rem}
+  .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);max-width:380px;width:calc(100% - 32px);
+       background:#1c2b45;border:1px solid var(--amber);color:var(--text);padding:12px 14px;border-radius:10px;
+       font-size:.88rem;z-index:10;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+  .toast.error{border-color:var(--bad)}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ═════════ AUTH ═════════ -->
+  <section id="auth">
+    <div class="hero"><div class="logo">🛺</div><h1>Tri Express</h1><p>Digital Tricycle Booking · Mamburao, Occ. Mindoro</p></div>
+    <div class="pad">
+      <div class="tabs">
+        <button class="tab active" data-auth="login">Sign In</button>
+        <button class="tab" data-auth="signup">Create Account</button>
+      </div>
+
+      <form id="loginForm" autocomplete="on">
+        <label for="liEmail">Email</label>
+        <input id="liEmail" type="email" autocomplete="username" placeholder="you@example.com" required>
+        <label for="liPass">Password</label>
+        <div class="pw"><input id="liPass" type="password" autocomplete="current-password" required>
+          <button type="button" data-toggle="liPass">Show</button></div>
+        <div class="err" id="liErr"></div>
+        <button class="primary" type="submit">Sign In</button>
+        <div style="text-align:center"><button type="button" class="link" id="toForgot">Forgot password?</button></div>
+        <p class="hint">Demo account: admin@triexpress.com / admin123</p>
+      </form>
+
+      <form id="signupForm" class="hidden" autocomplete="on">
+        <div class="row">
+          <div><label for="suFirst">First name</label><input id="suFirst" required></div>
+          <div><label for="suLast">Last name</label><input id="suLast" required></div>
+        </div>
+        <label for="suEmail">Email</label>
+        <input id="suEmail" type="email" autocomplete="username" required>
+        <label for="suPass">Password (min. 6 characters)</label>
+        <div class="pw"><input id="suPass" type="password" autocomplete="new-password" required>
+          <button type="button" data-toggle="suPass">Show</button></div>
+        <div class="err" id="suErr"></div>
+        <button class="primary" type="submit">Create Account</button>
+      </form>
+
+      <form id="forgotForm" class="hidden">
+        <h3 style="color:var(--amber)">Reset Password</h3>
+        <label for="fpEmail">Email</label><input id="fpEmail" type="email" required>
+        <label for="fpNew">New password</label><input id="fpNew" type="password" autocomplete="new-password" required>
+        <label for="fpConf">Confirm new password</label><input id="fpConf" type="password" autocomplete="new-password" required>
+        <div class="err" id="fpErr"></div>
+        <button class="primary" type="submit">Reset Password</button>
+        <div style="text-align:center"><button type="button" class="link" id="backLogin">← Back to Sign In</button></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ═════════ MAIN APP ═════════ -->
+  <section id="main" class="hidden">
+    <header class="top"><h2>🛺 Tri Express</h2><span id="hello"></span></header>
+    <main>
+
+      <!-- BOOKING -->
+      <div id="view-book">
+        <div class="stats">
+          <div class="stat"><b id="stTotal">0</b><small>Total</small></div>
+          <div class="stat"><b id="stPending">0</b><small>Pending</small></div>
+          <div class="stat"><b id="stDone">0</b><small>Completed</small></div>
+          <div class="stat"><b id="stActive">0</b><small>Active Drivers</small></div>
+        </div>
+        <div class="ticker" id="ticker">Loading drivers…</div>
+        <form class="panel" id="bookForm">
+          <h3>Book a Ride</h3>
+          <label for="bkName">Passenger name</label><input id="bkName" required>
+          <label for="bkPickup">Pickup barangay</label><select id="bkPickup" required></select>
+          <label for="bkDest">Destination barangay</label><select id="bkDest" required></select>
+          <div class="fare"><span>Estimated fare</span><b id="fareOut">₱ —</b></div>
+          <div class="err" id="bkErr"></div>
+          <button class="primary" type="submit" style="margin-top:8px">Book Now</button>
+        </form>
+        <h3 style="margin:6px 2px 10px;font-size:.95rem">My Bookings</h3>
+        <div id="bookingList"></div>
+      </div>
+
+      <!-- DRIVERS -->
+      <div id="view-drivers" class="hidden">
+        <div class="stats">
+          <div class="stat"><b id="dsTotal">0</b><small>Total</small></div>
+          <div class="stat"><b id="dsAvail">0</b><small>Available</small></div>
+          <div class="stat"><b id="dsTrip">0</b><small>On Trip</small></div>
+          <div class="stat"><b id="dsRating">0</b><small>Avg Rating</small></div>
+        </div>
+        <form class="panel" id="driverForm">
+          <h3 id="dfTitle">Add Driver</h3>
+          <label for="dfName">Full name</label><input id="dfName" required>
+          <div class="row">
+            <div><label for="dfId">ID card no.</label><input id="dfId" required></div>
+            <div><label for="dfPlate">Plate no.</label><input id="dfPlate" required></div>
+          </div>
+          <div class="row">
+            <div><label for="dfRating">Rating (1–5)</label><input id="dfRating" type="number" min="1" max="5" step="0.1" value="5"></div>
+            <div><label for="dfBrgy">Barangay</label><select id="dfBrgy" required></select></div>
+          </div>
+          <label for="dfAvail">Status</label>
+          <select id="dfAvail"><option value="1">Available</option><option value="0">On Trip</option></select>
+          <div class="err" id="dfErr"></div>
+          <div class="row" style="margin-top:8px">
+            <button class="primary" type="submit" id="dfSave" style="margin-top:0">Add Driver</button>
+            <button class="ghost hidden" type="button" id="dfCancel">Cancel edit</button>
+          </div>
+        </form>
+        <input id="driverSearch" placeholder="🔍 Search name, plate, or barangay" style="margin-bottom:12px">
+        <div id="driverList"></div>
+      </div>
+
+      <!-- PROFILE -->
+      <div id="view-profile" class="hidden">
+        <div class="tabs" style="margin-top:8px">
+          <button class="tab active" data-ptab="info">Profile</button>
+          <button class="tab" data-ptab="pass">Password</button>
+          <button class="tab" data-ptab="stats">Ride Stats</button>
+        </div>
+
+        <form class="panel" id="profileForm" data-pane="info">
+          <h3>My Account</h3>
+          <div class="row">
+            <div><label for="pfFirst">First name</label><input id="pfFirst" required></div>
+            <div><label for="pfLast">Last name</label><input id="pfLast" required></div>
+          </div>
+          <label for="pfEmail">Email</label><input id="pfEmail" type="email" required>
+          <div class="err" id="pfErr"></div>
+          <button class="primary" type="submit" style="margin-top:8px">Save Changes</button>
+        </form>
+
+        <form class="panel hidden" id="passForm" data-pane="pass">
+          <h3>Change Password</h3>
+          <label for="pwCur">Current password</label><input id="pwCur" type="password" autocomplete="current-password" required>
+          <label for="pwNew">New password</label><input id="pwNew" type="password" autocomplete="new-password" required>
+          <label for="pwConf">Confirm new password</label><input id="pwConf" type="password" autocomplete="new-password" required>
+          <div class="err" id="pwErr"></div>
+          <button class="primary" type="submit" style="margin-top:8px">Update Password</button>
+        </form>
+
+        <div class="panel hidden" data-pane="stats">
+          <h3 style="margin-bottom:10px">Ride Statistics</h3>
+          <div class="stats three">
+            <div class="stat"><b id="rsTotal">0</b><small>Total rides</small></div>
+            <div class="stat"><b id="rsDone">0</b><small>Completed</small></div>
+            <div class="stat"><b id="rsPending">0</b><small>Pending</small></div>
+            <div class="stat"><b id="rsSpent">₱0.00</b><small>Total spent</small></div>
+          </div>
+        </div>
+
+        <button class="ghost danger" id="logoutBtn" style="width:100%;margin-top:6px">Log out</button>
+      </div>
+    </main>
+
+    <nav class="bottom">
+      <button data-view="book" class="active"><b>🛺</b>Book</button>
+      <button data-view="drivers"><b>🧑‍✈️</b>Drivers</button>
+      <button data-view="profile"><b>👤</b>Profile</button>
+    </nav>
+  </section>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const peso = (n) => '₱' + Number(n).toFixed(2);
+let token = null, user = null, cfg = null, drivers = [], editingId = null;
+try { token = localStorage.getItem('tri_token'); } catch (e) {}
+
+// ── API helper ───────────────────────────────────────────
+async function api(path, method = 'GET', body) {
+  const res = await fetch('/api' + path, {
+    method,
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (res.status === 204) return null;
+  let data = null;
+  try { data = await res.json(); } catch (e) {}
+  if (res.status === 401 && token) { logout(); throw new Error('Session expired. Please sign in again.'); }
+  if (!res.ok) throw new Error((data && data.error) || 'Something went wrong.');
+  return data;
+}
+function toast(msg, isErr) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (isErr ? ' error' : '');
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function setErr(id, msg, good) { const e = $(id); e.textContent = msg || ''; e.className = 'err' + (good ? ' ok' : ''); }
+
+// ── Auth screens ─────────────────────────────────────────
+function showAuth(which) {
+  $('loginForm').classList.toggle('hidden', which !== 'login');
+  $('signupForm').classList.toggle('hidden', which !== 'signup');
+  $('forgotForm').classList.toggle('hidden', which !== 'forgot');
+  document.querySelectorAll('[data-auth]').forEach(b => b.classList.toggle('active', b.dataset.auth === which));
+}
+document.querySelectorAll('[data-auth]').forEach(b => b.onclick = () => showAuth(b.dataset.auth));
+$('toForgot').onclick = () => showAuth('forgot');
+$('backLogin').onclick = () => showAuth('login');
+document.querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => {
+  const i = $(b.dataset.toggle); const show = i.type === 'password';
+  i.type = show ? 'text' : 'password'; b.textContent = show ? 'Hide' : 'Show';
+});
+
+async function enter(data) {
+  token = data.token; user = data.user;
+  try { localStorage.setItem('tri_token', token); } catch (e) {}
+  await startApp();
+}
+$('loginForm').onsubmit = async (e) => {
+  e.preventDefault(); setErr('liErr', '');
+  try { await enter(await api('/auth/login', 'POST', { email: $('liEmail').value, password: $('liPass').value })); }
+  catch (err) { setErr('liErr', err.message); }
+};
+$('signupForm').onsubmit = async (e) => {
+  e.preventDefault(); setErr('suErr', '');
+  try {
+    await enter(await api('/auth/signup', 'POST', {
+      firstName: $('suFirst').value, lastName: $('suLast').value,
+      email: $('suEmail').value, password: $('suPass').value }));
+  } catch (err) { setErr('suErr', err.message); }
+};
+$('forgotForm').onsubmit = async (e) => {
+  e.preventDefault(); setErr('fpErr', '');
+  try {
+    await api('/auth/forgot', 'POST', { email: $('fpEmail').value, newPassword: $('fpNew').value, confirmPassword: $('fpConf').value });
+    $('forgotForm').reset(); showAuth('login'); setErr('liErr', 'Password reset! You can sign in now.', true);
+  } catch (err) { setErr('fpErr', err.message); }
+};
+function logout() {
+  token = null; user = null;
+  try { localStorage.removeItem('tri_token'); } catch (e) {}
+  $('main').classList.add('hidden'); $('auth').classList.remove('hidden');
+  showAuth('login');
+}
+$('logoutBtn').onclick = logout;
+
+// ── App shell ────────────────────────────────────────────
+async function startApp() {
+  if (!cfg) cfg = await api('/config');
+  if (!user) user = await api('/me');
+  for (const id of ['bkPickup', 'bkDest', 'dfBrgy']) {
+    const s = $(id); s.textContent = '';
+    if (id !== 'dfBrgy') s.appendChild(new Option('Select barangay…', ''));
+    cfg.barangays.forEach(b => s.appendChild(new Option(b, b)));
+  }
+  $('hello').textContent = 'Hi, ' + user.firstName;
+  fillProfile();
+  $('auth').classList.add('hidden'); $('main').classList.remove('hidden');
+  showView('book');
+}
+function showView(v) {
+  ['book', 'drivers', 'profile'].forEach(x => $('view-' + x).classList.toggle('hidden', x !== v));
+  document.querySelectorAll('nav.bottom button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  window.scrollTo(0, 0);
+  if (v === 'book') loadBookings();
+  if (v === 'drivers') loadDrivers();
+  if (v === 'profile') loadRideStats();
+}
+document.querySelectorAll('nav.bottom button').forEach(b => b.onclick = () => showView(b.dataset.view));
+
+// ── Bookings ─────────────────────────────────────────────
+function updateFare() {
+  const p = $('bkPickup').value, d = $('bkDest').value;
+  if (!p || !d || p === d) { $('fareOut').textContent = '₱ —'; return; }
+  const hops = Math.abs(cfg.barangays.indexOf(p) - cfg.barangays.indexOf(d));
+  $('fareOut').textContent = peso(cfg.baseFare + hops * cfg.farePerHop);
+}
+$('bkPickup').onchange = $('bkDest').onchange = updateFare;
+
+async function loadBookings() {
+  try {
+    const [list, ticker, drv] = await Promise.all([api('/bookings'), api('/drivers/ticker'), api('/drivers')]);
+    $('stTotal').textContent = list.length;
+    $('stPending').textContent = list.filter(b => b.status === 'Pending').length;
+    $('stDone').textContent = list.filter(b => b.status === 'Completed').length;
+    $('stActive').textContent = drv.filter(d => d.isAvailable).length;
+
+    const t = $('ticker'); t.textContent = '';
+    if (!ticker.length) t.textContent = 'No drivers currently available.';
+    else { t.append('🟢 Available drivers: '); ticker.forEach((x, i) => {
+      if (i) t.append(' · '); t.append(x.barangay + ' '); t.appendChild(el('b', '', '(' + x.count + ')')); }); }
+
+    const box = $('bookingList'); box.textContent = '';
+    if (!list.length) box.appendChild(el('div', 'empty', 'No bookings yet. Book your first ride above!'));
+    list.forEach(b => {
+      const it = el('div', 'item');
+      const head = el('div', 'head');
+      head.append(el('span', 'name', b.passengerName),
+        el('span', 'badge ' + (b.status === 'Completed' ? 'b-done' : 'b-pending'), b.status));
+      it.append(head,
+        el('div', 'meta', `${b.pickupPoint} → ${b.destination}`),
+        el('div', 'meta', `Driver: ${b.driverName} (${b.plateNumber}) · ${peso(b.fare)}`));
+      const act = el('div', 'actions');
+      if (b.status !== 'Completed') {
+        const c = el('button', 'ghost', '✔ Complete');
+        c.onclick = async () => { try { await api(`/bookings/${b.bookingId}/complete`, 'PUT'); toast('Ride marked as completed.'); loadBookings(); } catch (e) { toast(e.message, true); } };
+        act.appendChild(c);
+      }
+      const d = el('button', 'ghost danger', '🗑 Delete');
+      d.onclick = async () => {
+        if (!confirm('Delete this booking?')) return;
+        try { await api('/bookings/' + b.bookingId, 'DELETE'); toast('Booking deleted.'); loadBookings(); } catch (e) { toast(e.message, true); }
+      };
+      act.appendChild(d); it.appendChild(act); box.appendChild(it);
+    });
+  } catch (e) { toast(e.message, true); }
+}
+$('bookForm').onsubmit = async (e) => {
+  e.preventDefault(); setErr('bkErr', '');
+  try {
+    const b = await api('/bookings', 'POST', { passengerName: $('bkName').value, pickup: $('bkPickup').value, destination: $('bkDest').value });
+    toast(`Booking confirmed! Driver ${b.driverName} (${b.plateNumber}) · ${peso(b.fare)}`);
+    $('bookForm').reset(); updateFare(); loadBookings();
+  } catch (err) { setErr('bkErr', err.message); }
+};
+
+// ── Drivers ──────────────────────────────────────────────
+async function loadDrivers() {
+  try { drivers = await api('/drivers'); renderDrivers(); } catch (e) { toast(e.message, true); }
+}
+function renderDrivers() {
+  const total = drivers.length, avail = drivers.filter(d => d.isAvailable).length;
+  $('dsTotal').textContent = total; $('dsAvail').textContent = avail; $('dsTrip').textContent = total - avail;
+  $('dsRating').textContent = total ? (drivers.reduce((s, d) => s + d.rating, 0) / total).toFixed(2) : '0.00';
+  const q = $('driverSearch').value.trim().toLowerCase();
+  const rows = drivers.filter(d => !q || [d.fullName, d.plateNumber, d.assignedBarangay].some(v => v.toLowerCase().includes(q)));
+  const box = $('driverList'); box.textContent = '';
+  if (!rows.length) box.appendChild(el('div', 'empty', 'No drivers found.'));
+  rows.forEach(d => {
+    const it = el('div', 'item'); const head = el('div', 'head');
+    head.append(el('span', 'name', d.fullName),
+      el('span', 'badge ' + (d.isAvailable ? 'b-avail' : 'b-trip'), d.isAvailable ? 'Available' : 'On Trip'));
+    it.append(head,
+      el('div', 'meta', `${d.assignedBarangay} · ★ ${d.rating.toFixed(1)}`),
+      el('div', 'meta', `${d.idCardNumber} · ${d.plateNumber}`));
+    const act = el('div', 'actions');
+    const ed = el('button', 'ghost', '✏ Edit'); ed.onclick = () => startEdit(d);
+    const del = el('button', 'ghost danger', '🗑 Delete');
+    del.onclick = async () => {
+      if (!confirm('Delete driver ' + d.fullName + '?')) return;
+      try { await api('/drivers/' + d.driverId, 'DELETE'); toast('Driver deleted.'); if (editingId === d.driverId) resetDriverForm(); loadDrivers(); }
+      catch (e) { toast(e.message, true); }
+    };
+    act.append(ed, del); it.appendChild(act); box.appendChild(it);
+  });
+}
+$('driverSearch').oninput = renderDrivers;
+function startEdit(d) {
+  editingId = d.driverId;
+  $('dfName').value = d.fullName; $('dfId').value = d.idCardNumber; $('dfPlate').value = d.plateNumber;
+  $('dfRating').value = d.rating; $('dfBrgy').value = d.assignedBarangay; $('dfAvail').value = d.isAvailable ? '1' : '0';
+  $('dfTitle').textContent = 'Edit Driver'; $('dfSave').textContent = 'Save Changes'; $('dfCancel').classList.remove('hidden');
+  $('driverForm').scrollIntoView({ behavior: 'smooth' });
+}
+function resetDriverForm() {
+  editingId = null; $('driverForm').reset(); $('dfRating').value = 5; setErr('dfErr', '');
+  $('dfTitle').textContent = 'Add Driver'; $('dfSave').textContent = 'Add Driver'; $('dfCancel').classList.add('hidden');
+}
+$('dfCancel').onclick = resetDriverForm;
+$('driverForm').onsubmit = async (e) => {
+  e.preventDefault(); setErr('dfErr', '');
+  const body = { fullName: $('dfName').value, idCardNumber: $('dfId').value, plateNumber: $('dfPlate').value,
+    rating: $('dfRating').value, assignedBarangay: $('dfBrgy').value, isAvailable: $('dfAvail').value === '1' };
+  try {
+    if (editingId) await api('/drivers/' + editingId, 'PUT', body); else await api('/drivers', 'POST', body);
+    toast(editingId ? 'Driver updated.' : 'Driver added.'); resetDriverForm(); loadDrivers();
+  } catch (err) { setErr('dfErr', err.message); }
+};
+
+// ── Profile ──────────────────────────────────────────────
+function fillProfile() { $('pfFirst').value = user.firstName; $('pfLast').value = user.lastName; $('pfEmail').value = user.email; }
+document.querySelectorAll('[data-ptab]').forEach(b => b.onclick = () => {
+  document.querySelectorAll('[data-ptab]').forEach(x => x.classList.toggle('active', x === b));
+  document.querySelectorAll('[data-pane]').forEach(p => p.classList.toggle('hidden', p.dataset.pane !== b.dataset.ptab));
+  if (b.dataset.ptab === 'stats') loadRideStats();
+});
+async function loadRideStats() {
+  try {
+    const s = await api('/me/stats');
+    $('rsTotal').textContent = s.total; $('rsDone').textContent = s.completed;
+    $('rsPending').textContent = s.pending; $('rsSpent').textContent = peso(s.totalSpent);
+  } catch (e) { toast(e.message, true); }
+}
+$('profileForm').onsubmit = async (e) => {
+  e.preventDefault(); setErr('pfErr', '');
+  try {
+    user = await api('/me', 'PUT', { firstName: $('pfFirst').value, lastName: $('pfLast').value, email: $('pfEmail').value });
+    $('hello').textContent = 'Hi, ' + user.firstName; setErr('pfErr', 'Profile updated ✔', true);
+  } catch (err) { setErr('pfErr', err.message); }
+};
+$('passForm').onsubmit = async (e) => {
+  e.preventDefault(); setErr('pwErr', '');
+  try {
+    await api('/me/password', 'PUT', { currentPassword: $('pwCur').value, newPassword: $('pwNew').value, confirmPassword: $('pwConf').value });
+    $('passForm').reset(); setErr('pwErr', 'Password updated ✔', true);
+  } catch (err) { setErr('pwErr', err.message); }
+};
+
+// ── Boot ─────────────────────────────────────────────────
+(async () => {
+  if (token) { try { await startApp(); } catch (e) { logout(); } }
+})();
+</script>
+</body>
+</html>
